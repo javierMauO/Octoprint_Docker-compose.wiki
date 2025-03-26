@@ -1,4 +1,4 @@
 # Inroducción
-Usando una Raspberry Pi 3B+ con una instalación de Octoprint directamente sobre la tarjeta microSD, solo se podía administrar una impresora a la vez desaprovechando los recursos y los conectores USB que se incluyen en el dispositivo con un uso de menos de 5% de CPU y 30% de memoria incluyendo el uso del SO. Con la instalación de varios contenedores con octoprint se busca aprovechar mejor el hardware y permitir la administración de varias impresoras sin adquirir mas dispositivos.
+Usando una Raspberry Pi 3B+ con Octoprint instalado directamente en la tarjeta microSD, solo es posible administrar una impresora a la vez, desaprovechando los recursos del dispositivo y sus puertos USB. El uso de la CPU no supera el 5% y la memoria rodea el 30%, incluyendo el consumo del SO. Instalando varios contenedores con octoprint se busca aprovechar mejor el hardware y permitir la administración de varias impresoras sin adquirir mas dispositivos.
 
 
