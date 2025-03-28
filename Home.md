@@ -35,7 +35,8 @@ Creamos el directorio y el archivo yml respectivamente para instalar los contene
 
 **Nota:** El directorio `Octoprint` fue creado dentro de la carpeta de usuario, pero se puede usar cualquier directorio dentro del sistema para usar algún orden o estándar específico.
 
-Dentro del archivo, agregar el siguiente código con la información de los contenedores:
+Dentro del [archivo docker-compose.yml](../blob/main/docker-compose.yml), agregar el siguiente código con la información de los contenedores:
+
 
 ```yaml
 version: '3'
