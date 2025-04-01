@@ -96,8 +96,8 @@ Según el archivo yml, la cámara se accede desde el puerto 8080 y 8081 para el 
 Lo mejor es configurar de a un contenedor a la vez, para asegurar que el sistema reconoce los dispositivos USB; se pueden verificar los nombres que agregaste en el archivo yml escribiendo en la terminal `ls /dev/ttyUSB*` para la impresora y `ls /dev/video*` para la cámara; si tienen algún nombre distinto, se debe cambiar en el archivo y finalmente bajar y levantar los contenedores.
 
 
-## Configuraciones adicionales
-### Agregar función de apagado y reinicio
+# Configuraciones adicionales
+## Agregar función de apagado y reinicio
 Como los sistemas están en contenedores, no tienen acceso directo a las configuraciones o funciones del host, por esta razón no se configuran automáticamente en la instalación o configuración inicial.  
 Para que el contenedor pueda ejecutar instrucciones sobre el host, se le otorgará su propia conexión ssh con un par de claves pública-privada.
 
@@ -117,5 +117,5 @@ El contenedor ya puede apagar y reiniciar el sistema. _Restart OctoPrint_ reinic
 
 
 
-Comandos útiles  
+## Comandos útiles  
 sudo nmcli device wifi connect "SSID" password "PASSW"
