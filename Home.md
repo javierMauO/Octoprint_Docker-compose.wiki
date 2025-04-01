@@ -13,7 +13,7 @@ La instalación del entorno es válida para instalar cualquier sistema con docke
 Se recomienda instalar directamente desde Raspberry Pi imager (también se puede descargar una imagen e instalar con Balena Etcher o similar). 
 En "Elegir SO", entrar en "Raspberry Pi (other) y buscar "Raspberry Pi Lite (64 bits)". Es importante que sea la versión lite para trabajar desde la terminal.
 
-**Importante:** Al instalar desde Raspberri Pi Imager y presionar "Siguiente" en la primera pantalla, entrar a la opción de "Editar ajustes" para configurar un nombre de usuario y contraseña del usuario administrador, configurar una conexión wifi, establecer los ajustes regionales y en la pestaña "Servicios", habilitar la opción de SSH. Todo esto para que venga preconfigurado después de la instalación.
+**Importante:** Al instalar desde Raspberri Pi Imager y presionar "Siguiente" en la primera pantalla, entrar a la opción de "Editar ajustes" para configurar un nombre de usuario y contraseña del usuario administrador, configurar una conexión wifi, establecer los ajustes regionales y en la pestaña "Servicios", habilitar la opción de SSH. Todo esto para que quede preconfigurado después de la instalación.
 
 Luego de instalar el SO en tu microSD e iniciar la Raspberry, conectarse a la terminal directamente en tu dispositivo o desde una conexión SSH. Si no tienes experiencias con terminales o SSH, te recomendamos lo segundo para pegar los códigos y comandos desde el portapapeles; Putty es un buen cliente SSH y permite guardar las direcciones para volver a conectarse de manera fácil y rápida.
 
@@ -27,13 +27,13 @@ y Docker Compose:
 
 Cierra sesión o reinicia el dispositivo con `sudo reboot`.
 
-### Contenedores
+## Contenedores
 
 Creamos el directorio y el archivo yml respectivamente para instalar los contenedores.  
 `mkdir -p ~/octoprint && cd ~/octoprint`  
 `nano docker-compose.yml` 
 
-**Nota:** El directorio `Octoprint` fue creado dentro de la carpeta de usuario, pero se puede usar cualquier directorio dentro del sistema para usar algún orden o estándar específico.
+**Nota:** El directorio `octoprint` fue creado dentro de la carpeta de usuario, pero se puede usar cualquier directorio dentro del sistema para usar algún orden o estándar específico.
 
 Dentro del [archivo docker-compose.yml](../blob/main/docker-compose.yml), agregar el siguiente código con la información de los contenedores:
 
@@ -88,9 +88,34 @@ Ahora se debe configurar Octoprint, crear usuarios, crear los perfiles de las im
 
  
 **Nota 1:** Si los contenedores fueron levantados sin conectar los dispositivos (con las secciones `devices` comentadas), puedes descomentar las líneas del archivo yml y volver a levantar los contenedores con `docker-compose down` y `docker-compose up -d`.  
+
 **Nota 2:** Puedes detener los contenedores que no estés usando para ahorrar recursos con `docker stop NOMBRE_CONTENEDOR` y volver a iniciarlo con `docker start NOMBRE_CONTENEDOR`; para ver los nombres de los contenedores y saber cuales están activos, ingresar `docker ps`.
 
-Según el archivo yml, la cámara se accede desde el puerto 8080, si el sistema no te reconoce automáticamente la dirección en la configuración inicial, se puede agregar manualmente en _Octoprint Settings -> Classic Webcam_ añadiendo la dirección `http://tu_direccion_ip:8080/?action=stream` en Stream URL.
+Según el archivo yml, la cámara se accede desde el puerto 8080 y 8081 para el segundo contenedor, si el sistema no reconoce automáticamente la dirección en la configuración inicial de la interfaz web, se puede agregar manualmente en _Octoprint Settings -> Classic Webcam_ añadiendo la dirección `http://tu_direccion_ip:8080/?action=stream` en Stream URL.
 
-Lo mejor es configurar de a un contenedor a la vez, para asegurar que el sistema reconoce los dispositivos USB, se pueden verificar los nombres que agregaste en el archivo yml con `ls /dev/ttyUSB*` para la impresora y `ls /dev/video*` para la cámara; si tienen algún nombre distinto, se debe cambiar en el archivo yml y finalmente bajar y levantar los contenedores.
+Lo mejor es configurar de a un contenedor a la vez, para asegurar que el sistema reconoce los dispositivos USB; se pueden verificar los nombres que agregaste en el archivo yml escribiendo en la terminal `ls /dev/ttyUSB*` para la impresora y `ls /dev/video*` para la cámara; si tienen algún nombre distinto, se debe cambiar en el archivo y finalmente bajar y levantar los contenedores.
 
+
+## Configuraciones adicionales
+### Agregar función de apagado y reinicio
+Como los sistemas están en contenedores, no tienen acceso directo a las configuraciones o funciones del host, por esta razón no se configuran automáticamente en la instalación o configuración inicial.  
+Para que el contenedor pueda ejecutar instrucciones sobre el host, se le otorgará su propia conexión ssh con un par de claves pública-privada.
+
+En la terminal, entrar al contenedor con `docker exec -it octoprint_1 bash` (recordar que _octoprint_1_ es el nombre del contenedor) y ejecutar `ssh-keygen -t rsa -b 4096`. Esto creará el par de claves, seleccionar el directorio por defecto presionando _Enter_ y dejar vacío cuando pida una contraseña de cifrado.  
+Las claves deberían quedar guardadas por defecto en _/root/.ssh/id_rsa_; ahora copiar la clave pública al host ingresando `ssh-copy-id _user@tu_direccion_ip` reemplazando _user_ por tu usuario y _tu_direccion_ip_ por la dirección del host. No salir todavía del contenedor.
+
+Si no ha ocurrido ningún problema, el contenedor debería tener acceso por SSH sin ingreso de contraseña, probar ingresando `ssh user@tu_direccion_ip`. Debería aparecer la shell del host, pero recordar que esa terminal se está ejecutando "remotamente" dentro del contenedor. Ingresar `exit` para volver al contenedor y nuevamente `exit` para volver al host original.
+
+Ahora, en la interfaz gráfica de Octoprint, ingresar a _OctoPrint Settings -> Server_ y en la sección _Commands_ agregar en cada campo el comando correspondiente:
+
+Restart OctoPrint: `ssh user@tu_direccion_ip docker restart octoprint_1`  
+Restart system: `ssh user@tu_direccion_ip sudo reboot`  
+Shutdown system: `ssh user@tu_direccion_ip sudo poweroff`
+
+El contenedor ya puede apagar y reiniciar el sistema. _Restart OctoPrint_ reinicia el contenedor sin reiniciar el dispositivo, importante si otros contenedores se están ejecutando y solo necesitas reiniciar uno.
+
+
+
+
+Comandos útiles  
+sudo nmcli device wifi connect "SSID" password "PASSW"
