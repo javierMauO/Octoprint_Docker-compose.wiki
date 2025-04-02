@@ -35,7 +35,7 @@ Creamos el directorio y el archivo yml respectivamente para instalar los contene
 
 **Nota:** El directorio `octoprint` fue creado dentro de la carpeta de usuario, pero se puede usar cualquier directorio dentro del sistema para usar algún orden o estándar específico.
 
-Dentro del [archivo docker-compose.yml](../blob/main/docker-compose.yml), agregar el siguiente código con la información de los contenedores:
+Dentro del archivo [docker-compose.yml](../blob/main/docker-compose.yml), agregar el siguiente código con la información de los contenedores:
 
 
 ```yaml
@@ -97,15 +97,26 @@ Lo mejor es configurar de a un contenedor a la vez, para asegurar que el sistema
 
 
 # Configuraciones adicionales
-## Agregar función de apagado y reinicio
+## Agregar función de apagado y reinicio a la interfaz web
 Como los sistemas están en contenedores, no tienen acceso directo a las configuraciones o funciones del host, por esta razón no se configuran automáticamente en la instalación o configuración inicial.  
 Para que el contenedor pueda ejecutar instrucciones sobre el host, se le otorgará su propia conexión ssh con un par de claves pública-privada.
 
-En la terminal, entrar al contenedor con `docker exec -it octoprint_1 bash` (recordar que _octoprint_1_ es el nombre del contenedor) y ejecutar `ssh-keygen -t rsa -b 4096`. Esto creará el par de claves, seleccionar el directorio por defecto presionando _Enter_ y dejar vacío cuando pida una contraseña de cifrado.  
-Las claves deberían quedar guardadas por defecto en _/root/.ssh/id_rsa_; ahora copiar la clave pública al host ingresando `ssh-copy-id _user@tu_direccion_ip` reemplazando _user_ por tu usuario y _tu_direccion_ip_ por la dirección del host. No salir todavía del contenedor.
+### Obtener claves
+Entrar al contenedor con `docker exec -it octoprint_1 bash` (recordar que _octoprint_1_ es el nombre del contenedor).  
+Ejecutar `ssh-keygen -t rsa -b 4096` para crear el par de claves, dejar vacía la solicitud de directorio y de contraseña (solo presionar _Enter_)  
 
-Si no ha ocurrido ningún problema, el contenedor debería tener acceso por SSH sin ingreso de contraseña, probar ingresando `ssh user@tu_direccion_ip`. Debería aparecer la shell del host, pero recordar que esa terminal se está ejecutando "remotamente" dentro del contenedor. Ingresar `exit` para volver al contenedor y nuevamente `exit` para volver al host original.
+Las claves deberían quedar guardadas por defecto en _/root/.ssh/id_rsa_.  
 
+### Compartir claves
+Copiar la clave pública al host con `ssh-copy-id user@tu_direccion_ip` reemplazando _user_ por tu usuario y _tu_direccion_ip_ por la dirección del host.   No salir todavía del contenedor.
+
+Si no ha ocurrido ningún problema, el contenedor debería tener acceso por SSH sin ingreso de contraseña.  
+
+Probar ingreso con `ssh user@tu_direccion_ip`.  
+
+Debería aparecer la shell del host, pero recordar que esa terminal se está ejecutando "remotamente" dentro del contenedor. Ingresar `exit` para volver al contenedor y nuevamente `exit` para volver al host original.
+
+### Configuración final
 Ahora, en la interfaz gráfica de Octoprint, ingresar a _OctoPrint Settings -> Server_ y en la sección _Commands_ agregar en cada campo el comando correspondiente:
 
 Restart OctoPrint: `ssh user@tu_direccion_ip docker restart octoprint_1`  
@@ -114,8 +125,9 @@ Shutdown system: `ssh user@tu_direccion_ip sudo poweroff`
 
 El contenedor ya puede apagar y reiniciar el sistema. _Restart OctoPrint_ reinicia el contenedor sin reiniciar el dispositivo, importante si otros contenedores se están ejecutando y solo necesitas reiniciar uno.
 
+**Nota:** Si se hacen modificaciones que obligan a volver a montar los contenedores, se debe volver a aplicar esta configuración desde el principio.
 
 
 
-## Comandos útiles  
+# Comandos útiles  
 sudo nmcli device wifi connect "SSID" password "PASSW"
